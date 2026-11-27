@@ -32,6 +32,7 @@ jobs:
         run: |
           cd "$APP_DIR"
           [ -d android ] || flutter create .
+          sed -i 's/intl: *\^0\.19\.[0-9]*/intl: ^0.20.3/' pubspec.yaml
           flutter pub get
           flutter build apk --release
 

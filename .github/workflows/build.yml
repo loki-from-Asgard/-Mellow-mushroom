@@ -1,0 +1,41 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip source
+        run: |
+          mkdir -p src
+          unzip -q "$(ls *.zip | head -n 1)" -d src
+          P=$(find src -name pubspec.yaml | head -n 1)
+          echo "APP_DIR=$(dirname "$P")" >> $GITHUB_ENV
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Build
+        run: |
+          cd "$APP_DIR"
+          [ -d android ] || flutter create .
+          flutter pub get
+          flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: ${{ env.APP_DIR }}/build/app/outputs/flutter-apk/app-release.apk
